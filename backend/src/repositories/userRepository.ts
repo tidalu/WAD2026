@@ -31,3 +31,19 @@ export function toPublic(u: UserRow): PublicUser {
   const { password_hash, ...rest } = u;   // the hash never leaves the backend
   return rest;
 }
+
+
+export const updateProfile = (id: number, name: string, email: string) =>
+  db.prepare('UPDATE users SET name = ?, email = ? WHERE id = ?').run(name, email, id);
+
+export const setPasswordHash = (id: number, hash: string) =>
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, id);
+
+export const listAll = () =>
+  db.prepare('SELECT * FROM users ORDER BY name').all() as UserRow[];
+
+export const setRole = (id: number, role: Role) =>
+  db.prepare('UPDATE users SET role = ? WHERE id = ?').run(role, id);
+
+export const setActive = (id: number, active: boolean) =>
+  db.prepare('UPDATE users SET is_active = ? WHERE id = ?').run(active ? 1 : 0, id);
