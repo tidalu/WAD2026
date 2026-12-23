@@ -9,11 +9,11 @@ A full-stack web application for managing laboratory/workshop devices, scheduled
 
 ## Quick Start
 
-1. **Configure environment variables** in `backend/.env` (copy from `backend/.env.example`):
-   ```env
-   PORT=3000
-   JWT_SECRET=change-me-to-a-long-random-string
-   DB_PATH=data.db
+1. **Install dependencies & configure environment variables** in `backend/`:
+   ```bash
+   cd backend
+   npm install
+   cp .env.example .env   # then set JWT_SECRET
    ```
 
 2. **Seed the database** (creates tables and demo data):
