@@ -1,5 +1,6 @@
 // js/controllers/login.js
 angular.module('app').controller('LoginCtrl', function ($scope, $location, AuthService) {
+    $scope.showPassword = false;
     $scope.submit = function (form) {
         if (form.$invalid) return;
         $scope.busy = true;

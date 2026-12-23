@@ -1,4 +1,5 @@
 angular.module('app').controller('RegisterCtrl', function ($scope, $http, $location, errorText) {
+    $scope.showPassword = false;
     $scope.submit = function (form) {
         if (form.$invalid) return;
         $scope.busy = true;

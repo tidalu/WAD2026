@@ -1,20 +1,18 @@
-<header class="topbar" ng-controller="NavCtrl">
-  <div class="topbar-inner">
-    <a class="brand" ng-href="#!/devices">Equipment Log</a>
-    <div class="nav-links" ng-if="auth.isLoggedIn()">
-      <a ng-href="#!/devices">Devices</a>
-      <a ng-href="#!/reports">Fault Reports</a>
-      <a ng-href="#!/inspections" ng-if="isTechOrAdmin()">Inspections Due</a>
-      <a ng-href="#!/admin" ng-if="auth.role() === 'admin'">Admin</a>
-      <a ng-href="#!/profile">Profile</a>
+<div ng-controller="NavCtrl">
+  <header class="topbar" ng-if="auth.isLoggedIn()">
+    <div class="topbar-inner">
+      <a class="brand" ng-href="#!/devices"><span class="live-dot" aria-hidden="true"></span>Equipment Log</a>
+      <div class="nav-links">
+        <a ng-href="#!/devices">Devices</a>
+        <a ng-href="#!/reports">Fault Reports</a>
+        <a ng-href="#!/inspections" ng-if="isTechOrAdmin()">Inspections Due</a>
+        <a ng-href="#!/admin" ng-if="auth.role() === 'admin'">Admin</a>
+        <a ng-href="#!/profile">Profile</a>
+      </div>
+      <div class="nav-user">
+        <span>{{ auth.user().name }} ({{ auth.role() }})</span>
+        <button type="button" ng-click="logout()">Log out</button>
+      </div>
     </div>
-    <div class="nav-user" ng-if="auth.isLoggedIn()">
-      <span>{{ auth.user().name }} ({{ auth.role() }})</span>
-      <button type="button" ng-click="logout()">Log out</button>
-    </div>
-    <div class="nav-user" ng-if="!auth.isLoggedIn()">
-      <a ng-href="#!/login">Log in</a>
-      <a ng-href="#!/register">Register</a>
-    </div>
-  </div>
-</header>
+  </header>
+</div>

@@ -31,7 +31,7 @@
         <td>{{ r.device_name }}</td>
         <td>{{ r.reporter_name }}</td>
         <td>{{ r.urgency }}</td>
-        <td><span class="badge">{{ r.status }}</span></td>
+        <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
         <td>{{ r.description }}</td>
         <td>{{ r.comment || '-' }}</td>
         <td class="actions" ng-if="canManage">
