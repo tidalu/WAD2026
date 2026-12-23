@@ -144,6 +144,13 @@ erDiagram
 
 ---
 
+## Additional Documentation
+
+* [API Reference](docs/api.md) — endpoints, roles, parameters, and error codes
+* [Design Decisions](docs/design-decisions.md) — JWT, inspection calculation, workflow transactions, deletion protection, and SQL safety
+
+---
+
 ## What Was Fixed & Implemented
 
 ### 1. Build, Module & Error Handling Fixes
