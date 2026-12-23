@@ -4,8 +4,7 @@
   "description": "Equipment Maintenance and Service Log",
   "license": "ISC",
   "author": "Ulugbek Norbutaev",
-  "type": "module",
-  "main": "main.js",
+  "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch server.ts",
     "build": "tsc",
@@ -16,6 +15,8 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
+    "angular": "^1.8.3",
+    "angular-route": "^1.8.3",
     "bcrypt": "^6.0.0",
     "better-sqlite3": "^13.0.3",
     "connect-sqlite3": "^0.9.18",
@@ -40,3 +41,5 @@
   },
   "keywords": []
 }
+
+
