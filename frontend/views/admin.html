@@ -1,0 +1,71 @@
+<p class="error" ng-if="error">{{ error }}</p>
+
+<section class="card">
+  <h2>Device Types</h2>
+  <form class="filters" name="typeForm" novalidate ng-submit="saveType(typeForm)">
+    <input ng-model="newType.name" placeholder="Type name" required maxlength="100">
+    <input type="number" ng-model="newType.inspectionIntervalDays" placeholder="Interval (days)" min="1" max="3650" required>
+    <button type="submit" ng-disabled="typeForm.$invalid">{{ editingTypeId ? 'Update' : 'Add' }} type</button>
+    <button type="button" ng-if="editingTypeId" ng-click="editingTypeId = null; newType = {}">Cancel</button>
+  </form>
+  <table>
+    <thead><tr><th>Name</th><th>Inspection Interval (days)</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr ng-repeat="t in types">
+        <td>{{ t.name }}</td>
+        <td>{{ t.inspection_interval_days }}</td>
+        <td class="actions">
+          <button type="button" ng-click="editType(t)">Edit</button>
+          <button type="button" ng-click="deleteType(t)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Locations</h2>
+  <form class="filters" name="locForm" novalidate ng-submit="saveLocation(locForm)">
+    <input ng-model="newLocation.name" placeholder="Location name" required maxlength="100">
+    <button type="submit" ng-disabled="locForm.$invalid">{{ editingLocationId ? 'Update' : 'Add' }} location</button>
+    <button type="button" ng-if="editingLocationId" ng-click="editingLocationId = null; newLocation = {}">Cancel</button>
+  </form>
+  <table>
+    <thead><tr><th>Name</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr ng-repeat="l in locations">
+        <td>{{ l.name }}</td>
+        <td class="actions">
+          <button type="button" ng-click="editLocation(l)">Edit</button>
+          <button type="button" ng-click="deleteLocation(l)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Users &amp; Roles</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr ng-repeat="u in users">
+        <td>{{ u.name }}</td>
+        <td>{{ u.email }}</td>
+        <td>
+          <select ng-model="u.role" ng-change="changeRole(u, u.role)" ng-disabled="u.id === currentUserId">
+            <option value="staff">staff</option>
+            <option value="technician">technician</option>
+            <option value="admin">admin</option>
+          </select>
+        </td>
+        <td>{{ u.is_active ? 'Active' : 'Disabled' }}</td>
+        <td>
+          <button type="button" ng-disabled="u.id === currentUserId" ng-click="toggleActive(u)">
+            {{ u.is_active ? 'Disable' : 'Enable' }}
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>

@@ -1,0 +1,100 @@
+<section class="card">
+  <div class="header-row">
+    <h2>{{ canManage ? 'All Fault Reports' : 'My Fault Reports' }}</h2>
+    <select ng-if="canManage" ng-model="statusFilter" ng-change="load()">
+      <option value="">All statuses</option>
+      <option value="reported">reported</option>
+      <option value="accepted">accepted</option>
+      <option value="in_repair">in_repair</option>
+      <option value="resolved">resolved</option>
+      <option value="rejected">rejected</option>
+    </select>
+  </div>
+  <p class="error" ng-if="error">{{ error }}</p>
+
+  <p ng-if="!reports.length">No fault reports found.</p>
+
+  <table ng-if="reports.length">
+    <thead>
+      <tr>
+        <th>Device</th>
+        <th>Reporter</th>
+        <th>Urgency</th>
+        <th>Status</th>
+        <th>Description</th>
+        <th>Comment</th>
+        <th ng-if="canManage">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="r in reports">
+        <td>{{ r.device_name }}</td>
+        <td>{{ r.reporter_name }}</td>
+        <td>{{ r.urgency }}</td>
+        <td><span class="badge">{{ r.status }}</span></td>
+        <td>{{ r.description }}</td>
+        <td>{{ r.comment || '-' }}</td>
+        <td class="actions" ng-if="canManage">
+          <button type="button" ng-if="r.status === 'reported'" ng-click="change(r, 'accepted')">Accept</button>
+          <button type="button" ng-if="r.status === 'reported'" ng-click="openCommentModal(r, 'rejected')">Reject</button>
+          <button type="button" ng-if="r.status === 'accepted'" ng-click="change(r, 'in_repair')">Start repair</button>
+          <button type="button" ng-if="r.status === 'in_repair'" ng-click="openCommentModal(r, 'resolved')">Resolve</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="modal-backdrop" ng-if="modalReport">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>{{ modalStatus === 'rejected' ? 'Reject Report' : 'Resolve Report' }}: {{ modalReport.device_name }}</h3>
+      <button type="button" ng-click="closeCommentModal()">&times;</button>
+    </div>
+    <form name="cForm" novalidate ng-submit="change(modalReport, modalStatus, modalComment)">
+      <label>Comment (required)
+        <textarea ng-model="modalComment" required maxlength="1000" placeholder="Enter reason or resolution notes"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" ng-click="closeCommentModal()">Cancel</button>
+        <button type="submit" ng-disabled="cForm.$invalid">Confirm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<section class="card" ng-if="canManage && stats">
+  <h3>Maintenance Stats</h3>
+  <p>
+    Average repair time: <strong>{{ stats.avgRepairHours !== null ? stats.avgRepairHours + ' hrs' : 'N/A' }}</strong> |
+    Overdue inspections: <strong>{{ stats.overdueDevices }}</strong>
+  </p>
+  <h4>Faults per Device Type</h4>
+  <table>
+    <thead>
+      <tr><th>Device Type</th><th>Faults</th><th>Distribution</th></tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="row in stats.faultsPerType">
+        <td>{{ row.name }}</td>
+        <td>{{ row.faults }}</td>
+        <td style="width: 50%">
+          <div class="bar" ng-style="{ width: (row.faults / stats.maxFaults * 100) + '%' }"></div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>Faults per Device</h4>
+  <table>
+    <thead>
+      <tr><th>Device</th><th>Faults</th></tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="row in stats.faultsPerDevice">
+        <td>{{ row.name }}</td>
+        <td>{{ row.faults }}</td>
+      </tr>
+    </tbody>
+  </table>
+</section>

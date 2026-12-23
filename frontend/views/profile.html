@@ -1,0 +1,29 @@
+<section class="card">
+  <h2>My Profile</h2>
+  <form name="pf" novalidate ng-submit="saveProfile(pf)">
+    <label>Name
+      <input name="name" ng-model="profile.name" required maxlength="100">
+    </label>
+    <label>Email
+      <input name="email" type="email" ng-model="profile.email" required maxlength="254">
+    </label>
+    <p class="error" ng-if="profileError">{{ profileError }}</p>
+    <p class="notice" ng-if="profileMsg">{{ profileMsg }}</p>
+    <button type="submit" ng-disabled="pf.$invalid">Save profile</button>
+  </form>
+</section>
+
+<section class="card">
+  <h3>Change Password</h3>
+  <form name="pwf" novalidate ng-submit="changePassword(pwf)">
+    <label>Current password
+      <input name="currentPassword" type="password" ng-model="pw.currentPassword" required>
+    </label>
+    <label>New password (min 8 chars)
+      <input name="newPassword" type="password" ng-model="pw.newPassword" required minlength="8" maxlength="72">
+    </label>
+    <p class="error" ng-if="pwError">{{ pwError }}</p>
+    <p class="notice" ng-if="pwMsg">{{ pwMsg }}</p>
+    <button type="submit" ng-disabled="pwf.$invalid">Change password</button>
+  </form>
+</section>

@@ -1,0 +1,56 @@
+<section class="card">
+  <h2>Inspections Due &amp; Overdue</h2>
+  <p class="error" ng-if="error">{{ error }}</p>
+  <p class="notice" ng-if="message">{{ message }}</p>
+  <p ng-if="!due.length">No inspections due.</p>
+
+  <table ng-if="due.length">
+    <thead>
+      <tr>
+        <th>Device</th>
+        <th>Serial</th>
+        <th>Last Inspection</th>
+        <th>Next Due</th>
+        <th>Days Overdue</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="d in due">
+        <td>{{ d.name }}</td>
+        <td>{{ d.serial_number }}</td>
+        <td>{{ d.last_inspection }}</td>
+        <td>{{ d.next_inspection }}</td>
+        <td>{{ d.days_overdue }}</td>
+        <td><button type="button" ng-click="openInspect(d)">Log inspection</button></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<div class="modal-backdrop" ng-if="selected">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Log Inspection: {{ selected.name }} ({{ selected.serial_number }})</h3>
+      <button type="button" ng-click="closeInspect()">&times;</button>
+    </div>
+    <form name="insForm" novalidate ng-submit="submitInspection(insForm)">
+      <label>Date
+        <input type="date" ng-model="draft.performedOn" required>
+      </label>
+      <label>Description
+        <textarea ng-model="draft.description" required maxlength="1000"></textarea>
+      </label>
+      <label>Parts used (optional)
+        <input ng-model="draft.parts" maxlength="500">
+      </label>
+      <label>Hours
+        <input type="number" step="0.25" min="0" max="1000" ng-model="draft.hours" required>
+      </label>
+      <div class="modal-actions">
+        <button type="button" ng-click="closeInspect()">Cancel</button>
+        <button type="submit" ng-disabled="insForm.$invalid">Save inspection</button>
+      </div>
+    </form>
+  </div>
+</div>

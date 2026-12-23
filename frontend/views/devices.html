@@ -1,0 +1,201 @@
+<section class="card">
+  <div class="header-row">
+    <h2>Devices</h2>
+    <button type="button" ng-if="canManage" ng-click="openCreate()">Add device</button>
+  </div>
+
+  <p class="error" ng-if="error">{{ error }}</p>
+  <p class="notice" ng-if="message">{{ message }}</p>
+
+  <div class="filters">
+    <input ng-model="filters.q" placeholder="Name or serial" ng-model-options="{ debounce: 300 }"
+      ng-change="filters.page = 1; load()">
+    <select ng-model="filters.typeId" ng-options="t.id as t.name for t in types" ng-change="filters.page = 1; load()">
+      <option value="">All types</option>
+    </select>
+    <select ng-model="filters.locationId" ng-options="l.id as l.name for l in locations" ng-change="filters.page = 1; load()">
+      <option value="">All locations</option>
+    </select>
+    <select ng-model="filters.status" ng-change="filters.page = 1; load()">
+      <option value="">All statuses</option>
+      <option value="in_service">In service</option>
+      <option value="under_repair">Under repair</option>
+      <option value="withdrawn">Withdrawn</option>
+    </select>
+    <select ng-model="filters.inspection" ng-change="filters.page = 1; load()">
+      <option value="">All inspections</option>
+      <option value="due">Due</option>
+      <option value="overdue">Overdue</option>
+      <option value="ok">OK</option>
+    </select>
+    <select ng-model="filters.sort" ng-change="filters.page = 1; load()">
+      <option value="name">Sort: Name</option>
+      <option value="serial">Sort: Serial</option>
+      <option value="purchased">Sort: Purchased</option>
+    </select>
+    <select ng-model="filters.dir" ng-change="filters.page = 1; load()">
+      <option value="asc">Asc</option>
+      <option value="desc">Desc</option>
+    </select>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Serial</th>
+        <th>Type</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Next Inspection</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="d in result.items">
+        <td>{{ d.name }}</td>
+        <td>{{ d.serial_number }}</td>
+        <td>{{ d.type_name }}</td>
+        <td>{{ d.location_name }}</td>
+        <td><span class="badge">{{ d.status }}</span></td>
+        <td>{{ d.next_inspection || '-' }}</td>
+        <td class="actions">
+          <button type="button" ng-click="toggleHistory(d)">History</button>
+          <button type="button" ng-if="d.status !== 'withdrawn'" ng-click="openReport(d)">Report fault</button>
+          <button type="button" ng-if="canManage && d.status !== 'withdrawn'" ng-click="openWork(d)">Log work</button>
+          <button type="button" ng-if="canManage" ng-click="openEdit(d)">Edit</button>
+          <button type="button" ng-if="canManage && d.status !== 'withdrawn'" ng-click="withdraw(d)">Withdraw</button>
+          <button type="button" ng-if="canManage" ng-click="remove(d)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    <button type="button" ng-disabled="filters.page <= 1" ng-click="filters.page = filters.page - 1; load()">Previous</button>
+    <span>Page {{ filters.page }} of {{ pages || 1 }} ({{ result.total || 0 }} total)</span>
+    <button type="button" ng-disabled="filters.page >= pages" ng-click="filters.page = filters.page + 1; load()">Next</button>
+  </div>
+</section>
+
+<div class="modal-backdrop" ng-if="canManage && showDeviceForm">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>{{ editingDeviceId ? 'Edit Device' : 'Add Device' }}</h3>
+      <button type="button" ng-click="closeDeviceForm()">&times;</button>
+    </div>
+    <form name="dForm" novalidate ng-submit="saveDevice(dForm)">
+      <label>Name
+        <input name="name" ng-model="deviceForm.name" required maxlength="100">
+      </label>
+      <label>Serial number
+        <input name="serialNumber" ng-model="deviceForm.serialNumber" required maxlength="50">
+      </label>
+      <label>Device type
+        <select name="deviceTypeId" ng-model="deviceForm.deviceTypeId" ng-options="t.id as t.name for t in types" required>
+          <option value="">Select type</option>
+        </select>
+      </label>
+      <label>Location
+        <select name="locationId" ng-model="deviceForm.locationId" ng-options="l.id as l.name for l in locations" required>
+          <option value="">Select location</option>
+        </select>
+      </label>
+      <label>Purchase date
+        <input name="purchaseDate" type="date" ng-model="deviceForm.purchaseDate" required>
+      </label>
+      <div class="modal-actions">
+        <button type="button" ng-click="closeDeviceForm()">Cancel</button>
+        <button type="submit" ng-disabled="dForm.$invalid || busy">
+          {{ editingDeviceId ? 'Update device' : 'Save device' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" ng-if="reportingDevice">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Report Fault: {{ reportingDevice.name }} ({{ reportingDevice.serial_number }})</h3>
+      <button type="button" ng-click="closeReport()">&times;</button>
+    </div>
+    <form name="rForm" novalidate ng-submit="submitReport()">
+      <label>Urgency
+        <select ng-model="reportDraft.urgency" required>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="critical">Critical</option>
+        </select>
+      </label>
+      <label>Description
+        <textarea ng-model="reportDraft.description" required maxlength="1000"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" ng-click="closeReport()">Cancel</button>
+        <button type="submit" ng-disabled="rForm.$invalid">Submit report</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" ng-if="workDevice">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Record Work: {{ workDevice.name }} ({{ workDevice.serial_number }})</h3>
+      <button type="button" ng-click="closeWork()">&times;</button>
+    </div>
+    <form name="wForm" novalidate ng-submit="submitWork()">
+      <label>Kind
+        <select ng-model="workDraft.kind" required>
+          <option value="repair">Repair</option>
+          <option value="inspection">Inspection</option>
+        </select>
+      </label>
+      <label>Date performed
+        <input type="date" ng-model="workDraft.performedOn" required>
+      </label>
+      <label>Description
+        <textarea ng-model="workDraft.description" required maxlength="1000"></textarea>
+      </label>
+      <label>Parts used (optional)
+        <input ng-model="workDraft.parts" maxlength="500">
+      </label>
+      <label>Hours
+        <input type="number" step="0.25" min="0" max="1000" ng-model="workDraft.hours" required>
+      </label>
+      <div class="modal-actions">
+        <button type="button" ng-click="closeWork()">Cancel</button>
+        <button type="submit" ng-disabled="wForm.$invalid">Save work record</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" ng-if="historyDevice">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>History: {{ historyDevice.name }}</h3>
+      <button type="button" ng-click="closeHistory()">&times;</button>
+    </div>
+    <p ng-if="!history.length">No history records yet.</p>
+    <table ng-if="history.length">
+      <thead>
+        <tr><th>Type</th><th>Date</th><th>Description</th><th>Detail</th><th>By</th></tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="h in history">
+          <td>{{ h.type }}</td>
+          <td>{{ h.at }}</td>
+          <td>{{ h.description }}</td>
+          <td>{{ h.detail || '-' }}</td>
+          <td>{{ h.user_name }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="modal-actions">
+      <button type="button" ng-click="closeHistory()">Close</button>
+    </div>
+  </div>
+</div>
